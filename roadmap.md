@@ -1,4 +1,4 @@
-# Sidebar overlap fix
-- [x] Reserve 280px for desktop navigation and contain wide content.
-- [x] Remove dashboard decoration on sign-out and auth screens.
-- [x] Verify every admin menu on desktop and mobile, plus member sign-out.
+# Secure admin member access
+- [ ] Add server-verified staff sign-in and short-lived HttpOnly session.
+- [ ] Proxy admin member reads and updates without exposing the Edge secret.
+- [ ] Remove the browser secret prompt and test authorized and unauthorized paths.

@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as MemberRouteImport } from './routes/member'
+import { Route as ApiAdminProxyRouteImport } from './routes/api/admin/proxy'
+import { Route as ApiAdminSessionRouteImport } from './routes/api/admin/session'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +30,60 @@ const MemberRoute = MemberRouteImport.update({
   path: '/member',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminProxyRoute = ApiAdminProxyRouteImport.update({
+  id: '/api/admin/proxy',
+  path: '/api/admin/proxy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminSessionRoute = ApiAdminSessionRouteImport.update({
+  id: '/api/admin/session',
+  path: '/api/admin/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/member': typeof MemberRoute
+  '/api/admin/proxy': typeof ApiAdminProxyRoute
+  '/api/admin/session': typeof ApiAdminSessionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/member': typeof MemberRoute
+  '/api/admin/proxy': typeof ApiAdminProxyRoute
+  '/api/admin/session': typeof ApiAdminSessionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/member': typeof MemberRoute
+  '/api/admin/proxy': typeof ApiAdminProxyRoute
+  '/api/admin/session': typeof ApiAdminSessionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin' | '/member'
+  fullPaths:
+    '/' | '/admin' | '/member' | '/api/admin/proxy' | '/api/admin/session'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin' | '/member'
-  id: '__root__' | '/' | '/admin' | '/member'
+  to: '/' | '/admin' | '/member' | '/api/admin/proxy' | '/api/admin/session'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/member'
+    | '/api/admin/proxy'
+    | '/api/admin/session'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   MemberRoute: typeof MemberRoute
+  ApiAdminProxyRoute: typeof ApiAdminProxyRoute
+  ApiAdminSessionRoute: typeof ApiAdminSessionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +109,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MemberRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/proxy': {
+      id: '/api/admin/proxy'
+      path: '/api/admin/proxy'
+      fullPath: '/api/admin/proxy'
+      preLoaderRoute: typeof ApiAdminProxyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/session': {
+      id: '/api/admin/session'
+      path: '/api/admin/session'
+      fullPath: '/api/admin/session'
+      preLoaderRoute: typeof ApiAdminSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +130,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   MemberRoute: MemberRoute,
+  ApiAdminProxyRoute: ApiAdminProxyRoute,
+  ApiAdminSessionRoute: ApiAdminSessionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

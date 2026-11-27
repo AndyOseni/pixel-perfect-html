@@ -28,26 +28,22 @@ const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { p
 
 const EDGE_BASE = SUPABASE_URL + '/functions/v1'
 
+try { localStorage.removeItem('nut_admin_secret') } catch {}
+
 function getEdgeHeaders(){
-  const isAdmin = new URLSearchParams(location.search).get('portal') === 'admin'
-  const headers = {
+  return {
     'apikey': SUPABASE_ANON_KEY,
     'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
     'Content-Type': 'application/json'
   }
-  if(isAdmin){
-    let secret = localStorage.getItem('nut_admin_secret')
-    if(!secret){
-      secret = prompt('Enter Admin Secret (one-time, saved locally):')
-      if(secret) localStorage.setItem('nut_admin_secret', secret.trim())
-    }
-    if(secret) headers['x-admin-secret'] = secret
-  }
-  return headers
 }
 
 async function edgeCall(fn, body){
-  const res = await fetch(EDGE_BASE + '/' + fn, { method:'POST', headers:getEdgeHeaders(), body:JSON.stringify(body||{}) })
+  const isAdminPortal = new URLSearchParams(location.search).get('portal') === 'admin'
+  const isAdminFunction = fn === 'admin-get-members' || fn === 'admin-update-member'
+  const res = isAdminPortal && isAdminFunction
+    ? await fetch('/api/admin/proxy', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ functionName:fn, payload:body||{} }) })
+    : await fetch(EDGE_BASE + '/' + fn, { method:'POST', headers:getEdgeHeaders(), body:JSON.stringify(body||{}) })
   const text = await res.text()
   let json = null
   try{ json = JSON.parse(text) }catch{}
@@ -217,8 +213,14 @@ function showLogin(){ /* the app renders its own sign-in when no member is store
 async function loadFromSupabase(){
   const params = new URLSearchParams(location.search)
   if(params.get('portal') === 'admin'){
-    const data = await edgeCall('admin-get-members', {})
-    renderAdmin(data && data.members ? data.members : data)
+    if(!window.__nutAdminLoginAuthorized) return
+    try{
+      const data = await edgeCall('admin-get-members', {})
+      renderAdmin(data && data.members ? data.members : data)
+    }catch(e){
+      console.warn('admin-get-members failed', e.message)
+      throw e
+    }
     return
   }
   const memberId = localStorage.getItem('nut_member_id')

@@ -11,3 +11,4 @@
 
 - Extend the legacy prebundled portal through progressive DOM decoration and scoped CSS, because its authored React source is not present.
 - Apply dashboard decoration only while the rendered portal has a signed-in navigation and Logout control; remove all shell decoration on auth views because React reuses header and root nodes.
+- Protect legacy admin data access with a signed, HttpOnly same-site session cookie and a server-only Supabase Edge secret, so browser storage never receives the upstream credential.

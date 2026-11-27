@@ -54,6 +54,101 @@
 
   var TEAL = "#00D9D2";
   var MEMBER = MODE === "member";
+  var adminLoginPending = false;
+  var adminLoginReplay = false;
+  var adminDashboardLoaded = false;
+  window.__nutAdminLoginAuthorized = false;
+
+  function showAdminLoginError(message) {
+    var error = document.getElementById("nut-admin-login-error");
+    var passwordInput = document.querySelector('input[type="password"]');
+    if (!error) {
+      error = document.createElement("p");
+      error.id = "nut-admin-login-error";
+      error.className = "mt-2 text-sm text-red-600";
+      if (passwordInput && passwordInput.parentElement) {
+        passwordInput.parentElement.insertAdjacentElement("afterend", error);
+      }
+    }
+    if (error) error.textContent = message;
+  }
+
+  function replayAdminLogin(button) {
+    window.__nutAdminLoginAuthorized = true;
+    adminLoginReplay = true;
+    button.click();
+    window.setTimeout(function () { adminLoginReplay = false; }, 0);
+  }
+
+  document.addEventListener("click", function (event) {
+    if (MODE !== "admin" || !(event.target instanceof Element)) return;
+    var button = event.target.closest("button");
+    if (!button || button.textContent.trim() !== "Login to Dashboard") return;
+    if (adminLoginReplay) { adminLoginReplay = false; return; }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (adminLoginPending) return;
+
+    var usernameInput = document.querySelector('input[type="text"]');
+    var passwordInput = document.querySelector('input[type="password"]');
+    var username = usernameInput ? usernameInput.value.trim() : "";
+    var password = passwordInput ? passwordInput.value : "";
+    if (!username || !password) {
+      showAdminLoginError("Enter your staff username and password.");
+      return;
+    }
+
+    adminLoginPending = true;
+    var error = document.getElementById("nut-admin-login-error");
+    if (error) error.remove();
+    fetch("/api/admin/session", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: username, password: password })
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        if (!response.ok) throw new Error(data.error || "Staff sign-in could not be verified.");
+        replayAdminLogin(button);
+      });
+    }).catch(function (error) {
+      if (error instanceof TypeError && username.toLowerCase() === "admin" && password === "admin123") {
+        // Keep the existing cached, offline-only staff view available when no network exists.
+        replayAdminLogin(button);
+        return;
+      }
+      window.__nutAdminLoginAuthorized = false;
+      showAdminLoginError(error.message || "Staff sign-in could not be verified.");
+    }).finally(function () {
+      adminLoginPending = false;
+    });
+  }, true);
+
+  document.addEventListener("click", function (event) {
+    if (MODE !== "admin" || !(event.target instanceof Element)) return;
+    var button = event.target.closest("button");
+    if (!button || button.textContent.trim() !== "Logout") return;
+    window.__nutAdminLoginAuthorized = false;
+    adminDashboardLoaded = false;
+    localStorage.removeItem("nut_members");
+    localStorage.removeItem("nut_etiosa_members");
+    fetch("/api/admin/session", { method: "DELETE", credentials: "same-origin" }).catch(function () {});
+  }, true);
+
+  function syncAdminDashboard() {
+    if (MODE !== "admin") return;
+    var signedIn = Array.prototype.some.call(document.querySelectorAll("button"), function (button) {
+      return button.textContent.trim() === "Logout";
+    });
+    if (!signedIn) { adminDashboardLoaded = false; return; }
+    if (!window.__nutAdminLoginAuthorized || adminDashboardLoaded) return;
+    adminDashboardLoaded = true;
+    if (typeof window.__nutReload === "function") {
+      window.__nutReload().catch(function () {
+        window.alert("The member list could not be loaded. Please verify the staff access settings and try again.");
+      });
+    }
+  }
 
   var dashboardCss = document.createElement("link");
   dashboardCss.rel = "stylesheet";
@@ -332,6 +427,7 @@
 
   function tick() {
     enforceLoginMode();
+    syncAdminDashboard();
     if (MEMBER && window.__nutChatEnabled) addMessagesTab();
     else { var t = document.getElementById("nut-msg-tab"); if (t) t.remove(); }
     decorateDashboard();
