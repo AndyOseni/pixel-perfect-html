@@ -21,6 +21,7 @@ export type Database = {
           id: string
           ip: string | null
         }
+        ComputedFields: never
         Insert: {
           action?: string | null
           date?: string | null
@@ -47,6 +48,7 @@ export type Database = {
           sender_name: string
           sender_role: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           conversation_id: string
@@ -81,6 +83,7 @@ export type Database = {
           price: number
           stock: number | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           description?: string | null
@@ -111,6 +114,7 @@ export type Database = {
           price: number
           stock: number | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string | null
@@ -147,6 +151,7 @@ export type Database = {
           status: string | null
           total_amount: number | null
         }
+        ComputedFields: never
         Insert: {
           commodity_id?: string | null
           created_at?: string | null
@@ -203,6 +208,7 @@ export type Database = {
           quantity: number | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -245,6 +251,7 @@ export type Database = {
           requester_id: string | null
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string | null
@@ -300,6 +307,7 @@ export type Database = {
           status: string | null
           total_repayment: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           duration: number
@@ -360,6 +368,7 @@ export type Database = {
           ip: string | null
           success: boolean | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           employer_number?: string | null
@@ -399,6 +408,7 @@ export type Database = {
           status: string | null
           total_savings: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           email?: string | null
@@ -455,6 +465,7 @@ export type Database = {
           source: string | null
           value: number
         }
+        ComputedFields: never
         Insert: {
           id: string
           loan_portion?: number | null
@@ -492,6 +503,7 @@ export type Database = {
           new_amount: number | null
           old_amount: number | null
         }
+        ComputedFields: never
         Insert: {
           changed_by?: string | null
           date?: string | null
@@ -524,6 +536,7 @@ export type Database = {
           id: string
           Name: string
         }
+        ComputedFields: never
         Insert: {
           Age?: number | null
           id?: string
