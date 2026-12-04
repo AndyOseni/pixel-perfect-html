@@ -89,7 +89,9 @@
     event.stopImmediatePropagation();
     if (adminLoginPending) return;
 
-    var usernameInput = document.querySelector('input[type="text"]');
+    var usernameInput = Array.prototype.find.call(document.querySelectorAll("input"), function (input) {
+      return input.type === "text";
+    });
     var passwordInput = document.querySelector('input[type="password"]');
     var username = usernameInput ? usernameInput.value.trim() : "";
     var password = passwordInput ? passwordInput.value : "";
